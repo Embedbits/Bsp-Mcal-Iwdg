@@ -109,7 +109,7 @@ typedef struct
      *  \ref iwdg_Config_t::Timeout. */
     iwdg_Time_ms_t                 EarlyWakeup;
 
-    /** Early wakeup interrupt user callback, can be NULL */
+    /** Early wakeup interrupt user callback, can be IWDG_NULL_PTR */
     iwdg_EarlyWakeupIsrCallback_t *EarlyWakeupIsr;
 
     /** Early wakeup interrupt priority (0 - highest priority) */
