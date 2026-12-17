@@ -92,7 +92,7 @@ Everything else — prescaler tables, helper functions, interrupt handler — is
 | `Timeout` | Required timeout in ms. With 32 kHz LSI the range is approx. 1 ms - 131 s. |
 | `Window` | Length of the window before timeout in ms, when refresh is allowed. `IWDG_TIME_UNUSED` disables the window. Must be shorter than `Timeout`. |
 | `EarlyWakeup` | Time before timeout in ms, when the early wakeup interrupt is triggered. `IWDG_TIME_UNUSED` disables the interrupt. Must be shorter than `Timeout`. |
-| `EarlyWakeupIsr` | User callback of the early wakeup interrupt, can be `NULL` |
+| `EarlyWakeupIsr` | User callback of the early wakeup interrupt, can be `IWDG_NULL_PTR` |
 | `IrqPriority` | Early wakeup interrupt priority (0 - highest) |
 
 Invalid configuration (timeout out of range, window or early wakeup not shorter than timeout) is rejected by `Iwdg_Init()` **before** any register is written.
