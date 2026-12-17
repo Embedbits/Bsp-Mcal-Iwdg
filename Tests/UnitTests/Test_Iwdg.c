@@ -120,11 +120,11 @@ void Ut_Iwdg_Get_ModuleVersion_ReturnsVersion( void )
 /**
  * \brief   Iwdg_Get_DefaultConfig() fills default configuration.
  *
- * \details Reads default configuration, then calls the function with NULL.
+ * \details Reads default configuration, then calls the function with IWDG_NULL_PTR.
  *
  * \par Expected results
  * - IWDG_REQUEST_OK, timeout 1000 ms, window and early wakeup unused, no callback.
- * - NULL pointer: IWDG_REQUEST_ERROR.
+ * - IWDG_NULL_PTR pointer: IWDG_REQUEST_ERROR.
  */
 void Ut_Iwdg_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -137,7 +137,7 @@ void Ut_Iwdg_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_EQUAL_UINT32( IWDG_TIME_UNUSED, config.EarlyWakeup );
     TEST_ASSERT_NULL( config.EarlyWakeupIsr );
 
-    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_DefaultConfig( IWDG_NULL_PTR ) );
 }
 
 /* ===================== NOT STARTED WATCHDOG (FIRST) ======================= */
@@ -146,11 +146,11 @@ void Ut_Iwdg_Get_DefaultConfig_ReturnsDefaults( void )
  * \brief   Iwdg_Get_State() of not started watchdog in software watchdog mode.
  *
  * \details Reads state before any Iwdg_Init() with option byte IWDG_SW set, then
- *          calls the function with NULL.
+ *          calls the function with IWDG_NULL_PTR.
  *
  * \par Expected results
  * - IWDG_REQUEST_OK, state IWDG_FUNCTION_INACTIVE.
- * - NULL pointer: IWDG_REQUEST_ERROR.
+ * - IWDG_NULL_PTR pointer: IWDG_REQUEST_ERROR.
  */
 void Ut_Iwdg_Get_State_NotStarted_Inactive( void )
 {
@@ -159,7 +159,7 @@ void Ut_Iwdg_Get_State_NotStarted_Inactive( void )
     TEST_ASSERT_EQUAL( IWDG_REQUEST_OK, Iwdg_Get_State( &state ) );
     TEST_ASSERT_EQUAL( IWDG_FUNCTION_INACTIVE, state );
 
-    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_State( NULL ) );
+    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_State( IWDG_NULL_PTR ) );
 }
 
 
@@ -346,7 +346,7 @@ void Ut_Iwdg_Init_RccError_ReturnsError( void )
 {
     iwdg_Config_t config = Ut_Iwdg_Get_Config( UT_IWDG_TIMEOUT_MS, IWDG_TIME_UNUSED, IWDG_TIME_UNUSED );
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_IWDG, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_IWDG, IWDG_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
 
     TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Init( &config ) );
@@ -355,16 +355,16 @@ void Ut_Iwdg_Init_RccError_ReturnsError( void )
 
 
 /**
- * \brief   Iwdg_Init() rejects NULL configuration.
+ * \brief   Iwdg_Init() rejects IWDG_NULL_PTR configuration.
  *
- * \details Calls Iwdg_Init() with NULL pointer.
+ * \details Calls Iwdg_Init() with IWDG_NULL_PTR pointer.
  *
  * \par Expected results
  * - IWDG_REQUEST_ERROR, RCC not called.
  */
 void Ut_Iwdg_Init_NullConfig_ReturnsError( void )
 {
-    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Init( NULL ) );
+    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Init( IWDG_NULL_PTR ) );
 }
 
 /* ============================== TIMEOUT =================================== */
@@ -479,16 +479,16 @@ void Ut_Iwdg_Get_Timeout_UpdateInProgress_ReturnsError( void )
 
 
 /**
- * \brief   Iwdg_Get_Timeout() rejects NULL pointer.
+ * \brief   Iwdg_Get_Timeout() rejects IWDG_NULL_PTR pointer.
  *
- * \details Calls Iwdg_Get_Timeout() with NULL pointer.
+ * \details Calls Iwdg_Get_Timeout() with IWDG_NULL_PTR pointer.
  *
  * \par Expected results
  * - IWDG_REQUEST_ERROR is returned.
  */
 void Ut_Iwdg_Get_Timeout_NullPtr_ReturnsError( void )
 {
-    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_Timeout( NULL ) );
+    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_Timeout( IWDG_NULL_PTR ) );
 }
 
 /* =================== INITIALIZATION (WATCHDOG STARTED) ==================== */
@@ -510,7 +510,7 @@ void Ut_Iwdg_Init_TimeoutOnly_ConfiguresPrescalerAndReload( void )
     iwdg_Config_t        config = Ut_Iwdg_Get_Config( UT_IWDG_TIMEOUT_MS, IWDG_TIME_UNUSED, IWDG_TIME_UNUSED );
     iwdg_FunctionState_t state  = IWDG_FUNCTION_INACTIVE;
 
-    config.EarlyWakeupIsr = NULL;   /* Default configuration of not used items */
+    config.EarlyWakeupIsr = IWDG_NULL_PTR;   /* Default configuration of not used items */
     config.IrqPriority    = 0u;
 
     Ut_Iwdg_Expect_LsiClk( UT_IWDG_LSI_HZ );
@@ -674,7 +674,7 @@ void Ut_Iwdg_Init_ApbClkTooLow_ReturnsErrorWithoutAccess( void )
     TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Init( &config ) );
 
     Ut_Iwdg_Expect_LsiClk( UT_IWDG_LSI_HZ );
-    Rcc_Get_ClkBusClk_ExpectAndReturn( RCC_CLK_BUS_APB1, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_ClkBusClk_ExpectAndReturn( RCC_CLK_BUS_APB1, IWDG_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_ClkBusClk_IgnoreArg_clkBusFreq();
 
     TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Init( &config ) );
@@ -774,7 +774,7 @@ static void Ut_Iwdg_Expect_LsiClk( rcc_FreqHz_t lsiClk )
 
     lsiClkRet = lsiClk;
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_IWDG, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_IWDG, IWDG_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     Rcc_Get_PeriphClk_ReturnThruPtr_periphClk( &lsiClkRet );
 }
@@ -787,7 +787,7 @@ static void Ut_Iwdg_Expect_Apb1Clk( rcc_FreqHz_t apb1Clk )
 
     apb1ClkRet = apb1Clk;
 
-    Rcc_Get_ClkBusClk_ExpectAndReturn( RCC_CLK_BUS_APB1, NULL, RCC_REQUEST_OK );
+    Rcc_Get_ClkBusClk_ExpectAndReturn( RCC_CLK_BUS_APB1, IWDG_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_ClkBusClk_IgnoreArg_clkBusFreq();
     Rcc_Get_ClkBusClk_ReturnThruPtr_clkBusFreq( &apb1ClkRet );
 }
