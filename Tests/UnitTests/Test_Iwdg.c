@@ -74,7 +74,7 @@ void setUp( void )
 {
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
-    utIwdg_Isr         = NULL;
+    utIwdg_Isr         = IWDG_NULL_PTR;
     utIwdg_CallbackCnt = 0u;
 
     Nvic_Set_PeriphIrq_Handler_Stub( Ut_Iwdg_NvicSetHandlerStub );
@@ -110,11 +110,11 @@ void Ut_Iwdg_Get_ModuleVersion_ReturnsVersion( void )
 /**
  * \brief   Iwdg_Get_DefaultConfig() fills default configuration.
  *
- * \details Reads default configuration, then calls the function with NULL.
+ * \details Reads default configuration, then calls the function with IWDG_NULL_PTR.
  *
  * \par Expected results
  * - IWDG_REQUEST_OK, timeout 1000 ms, window and early wakeup unused, no callback.
- * - NULL pointer: IWDG_REQUEST_ERROR.
+ * - IWDG_NULL_PTR pointer: IWDG_REQUEST_ERROR.
  */
 void Ut_Iwdg_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -127,7 +127,7 @@ void Ut_Iwdg_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_EQUAL_UINT32( IWDG_TIME_UNUSED, config.EarlyWakeup );
     TEST_ASSERT_NULL( config.EarlyWakeupIsr );
 
-    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_DefaultConfig( IWDG_NULL_PTR ) );
 }
 
 /* ============================ INITIALIZATION ============================== */
@@ -353,7 +353,7 @@ void Ut_Iwdg_Init_RccError_ReturnsError( void )
 {
     iwdg_Config_t config = Ut_Iwdg_Get_Config( UT_IWDG_TIMEOUT_MS, IWDG_TIME_UNUSED, IWDG_TIME_UNUSED );
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_IWDG, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_IWDG, IWDG_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
 
     TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Init( &config ) );
@@ -361,16 +361,16 @@ void Ut_Iwdg_Init_RccError_ReturnsError( void )
 
 
 /**
- * \brief   Iwdg_Init() rejects NULL configuration.
+ * \brief   Iwdg_Init() rejects IWDG_NULL_PTR configuration.
  *
- * \details Calls Iwdg_Init() with NULL pointer.
+ * \details Calls Iwdg_Init() with IWDG_NULL_PTR pointer.
  *
  * \par Expected results
  * - IWDG_REQUEST_ERROR, RCC and NVIC not called.
  */
 void Ut_Iwdg_Init_NullConfig_ReturnsError( void )
 {
-    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Init( NULL ) );
+    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Init( IWDG_NULL_PTR ) );
 }
 
 
@@ -539,16 +539,16 @@ void Ut_Iwdg_Get_Timeout_UpdateInProgress_ReturnsError( void )
 
 
 /**
- * \brief   Iwdg_Get_Timeout() rejects NULL pointer.
+ * \brief   Iwdg_Get_Timeout() rejects IWDG_NULL_PTR pointer.
  *
- * \details Calls Iwdg_Get_Timeout() with NULL pointer.
+ * \details Calls Iwdg_Get_Timeout() with IWDG_NULL_PTR pointer.
  *
  * \par Expected results
  * - IWDG_REQUEST_ERROR is returned.
  */
 void Ut_Iwdg_Get_Timeout_NullPtr_ReturnsError( void )
 {
-    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_Timeout( NULL ) );
+    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_Timeout( IWDG_NULL_PTR ) );
 }
 
 /* ========================== STATE AND REFRESH ============================= */
@@ -556,10 +556,10 @@ void Ut_Iwdg_Get_Timeout_NullPtr_ReturnsError( void )
 /**
  * \brief   Iwdg_Get_State() reports SR.ONF.
  *
- * \details Reads state with ONF cleared, with ONF set and with NULL pointer.
+ * \details Reads state with ONF cleared, with ONF set and with IWDG_NULL_PTR pointer.
  *
  * \par Expected results
- * - ONF = 0: INACTIVE; ONF = 1: ACTIVE; NULL pointer: IWDG_REQUEST_ERROR.
+ * - ONF = 0: INACTIVE; ONF = 1: ACTIVE; IWDG_NULL_PTR pointer: IWDG_REQUEST_ERROR.
  */
 void Ut_Iwdg_Get_State_ReadsOnFlag( void )
 {
@@ -573,7 +573,7 @@ void Ut_Iwdg_Get_State_ReadsOnFlag( void )
     TEST_ASSERT_EQUAL( IWDG_REQUEST_OK, Iwdg_Get_State( &state ) );
     TEST_ASSERT_EQUAL( IWDG_FUNCTION_ACTIVE, state );
 
-    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_State( NULL ) );
+    TEST_ASSERT_EQUAL( IWDG_REQUEST_ERROR, Iwdg_Get_State( IWDG_NULL_PTR ) );
 }
 
 
@@ -775,7 +775,7 @@ static void Ut_Iwdg_Expect_LsiClk( rcc_FreqHz_t lsiClk )
 
     lsiClkRet = lsiClk;
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_IWDG, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_IWDG, IWDG_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     Rcc_Get_PeriphClk_ReturnThruPtr_periphClk( &lsiClkRet );
 }
