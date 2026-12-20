@@ -196,7 +196,7 @@ iwdg_ModuleVersion_t Iwdg_Get_ModuleVersion( void )
  *        achievable and shorter than timeout on STM32H7R / H7S); otherwise
  *        \ref IWDG_REQUEST_ERROR is returned and no register is changed.
  *
- * \param config [in]: Pointer to IWDG configuration, see \ref iwdg_Config_t. Must not be NULL.
+ * \param config [in]: Pointer to IWDG configuration, see \ref iwdg_Config_t. Must not be IWDG_NULL_PTR.
  *
  * \return Function processing state. Returns \ref IWDG_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref IWDG_REQUEST_ERROR.
@@ -219,7 +219,15 @@ iwdg_RequestState_t Iwdg_Init( iwdg_Config_t * const config )
         retState = IWDG_REQUEST_OK;
 #else
         /* Early wakeup interrupt is not available on STM32H72x / H74x / H7A3 */
-        retState = ( IWDG_TIME_UNUSED == config->EarlyWakeup ) ? IWDG_REQUEST_OK : IWDG_REQUEST_ERROR;
+        if( IWDG_TIME_UNUSED == config->EarlyWakeup )
+        {
+            retState = IWDG_REQUEST_OK;
+        }
+        else
+        {
+            retState = IWDG_REQUEST_ERROR;
+        }
+
 #endif
 
         /*------------- Configuration calculation and validation -------------*/
@@ -228,7 +236,14 @@ iwdg_RequestState_t Iwdg_Init( iwdg_Config_t * const config )
             /* LSI is started by HW only with the watchdog - its frequency is known while it runs (AB#2250) */
             const rcc_RequestState_t rccState = Rcc_Set_PeriphActive( RCC_PERIPH_IWDG );
 
-            retState = ( RCC_REQUEST_OK == rccState ) ? IWDG_REQUEST_OK : IWDG_REQUEST_ERROR;
+            if( RCC_REQUEST_OK == rccState )
+            {
+                retState = IWDG_REQUEST_OK;
+            }
+            else
+            {
+                retState = IWDG_REQUEST_ERROR;
+            }
         }
         else
         {
@@ -376,7 +391,7 @@ iwdg_RequestState_t Iwdg_Init( iwdg_Config_t * const config )
     }
     else
     {
-        /* NULL configuration */
+        /* IWDG_NULL_PTR configuration */
         retState = IWDG_REQUEST_ERROR;
     }
 
@@ -448,7 +463,7 @@ void Iwdg_Task( void )
  *
  * Default configuration: timeout 1 s, window and early wakeup interrupt unused.
  *
- * \param config [out]: Pointer to store default configuration. Must not be NULL.
+ * \param config [out]: Pointer to store default configuration. Must not be IWDG_NULL_PTR.
  *
  * \return Function processing state. Returns \ref IWDG_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref IWDG_REQUEST_ERROR.
@@ -489,7 +504,7 @@ iwdg_RequestState_t Iwdg_Get_DefaultConfig( iwdg_Config_t * const config )
  *        therefore signals hardware watchdog mode.
  *
  * \param state [out]: Pointer to store watchdog state, \ref IWDG_FUNCTION_ACTIVE
- *                     if the watchdog is running. Must not be NULL.
+ *                     if the watchdog is running. Must not be IWDG_NULL_PTR.
  *
  * \return Function processing state. Returns \ref IWDG_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref IWDG_REQUEST_ERROR.
@@ -523,7 +538,7 @@ iwdg_RequestState_t Iwdg_Get_State( iwdg_FunctionState_t * const state )
  * \pre   No register update may be in progress (SR update flags cleared within
  *        timeout); otherwise \ref IWDG_REQUEST_ERROR.
  *
- * \param timeout [out]: Pointer to store timeout in ms. Must not be NULL.
+ * \param timeout [out]: Pointer to store timeout in ms. Must not be IWDG_NULL_PTR.
  *
  * \return Function processing state. Returns \ref IWDG_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref IWDG_REQUEST_ERROR.
@@ -652,7 +667,7 @@ iwdg_RequestState_t Iwdg_Set_Refresh( void )
 /**
  * \brief Returns IWDG kernel clock (LSI) frequency from RCC module.
  *
- * \param lsiClk [out]: Pointer to store LSI frequency in Hz. Must not be NULL.
+ * \param lsiClk [out]: Pointer to store LSI frequency in Hz. Must not be IWDG_NULL_PTR.
  *
  * \return Function processing state. Returns \ref IWDG_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref IWDG_REQUEST_ERROR.
@@ -735,7 +750,7 @@ static iwdg_FunctionState_t Iwdg_Get_RunningState( void )
  * \param time     [in]: Required time in ms
  * \param lsiClk   [in]: LSI frequency in Hz, must be non-zero
  * \param divider  [in]: Prescaler divider value, must be non-zero
- * \param ticks   [out]: Pointer to store number of ticks (rounded to the nearest). Must not be NULL.
+ * \param ticks   [out]: Pointer to store number of ticks (rounded to the nearest). Must not be IWDG_NULL_PTR.
  *
  * \return Returns \ref IWDG_REQUEST_OK if the number of ticks is in range
  *         \ref IWDG_TICKS_MIN - \ref IWDG_TICKS_MAX. Otherwise returns \ref IWDG_REQUEST_ERROR.
@@ -777,8 +792,8 @@ static iwdg_RequestState_t Iwdg_Calc_Ticks( iwdg_Time_ms_t time, rcc_FreqHz_t ls
  *
  * \param timeout  [in]: Required timeout in ms, must be non-zero
  * \param lsiClk   [in]: LSI frequency in Hz
- * \param prescId [out]: Pointer to store prescaler identification. Must not be NULL.
- * \param ticks   [out]: Pointer to store number of timeout ticks. Must not be NULL.
+ * \param prescId [out]: Pointer to store prescaler identification. Must not be IWDG_NULL_PTR.
+ * \param ticks   [out]: Pointer to store number of timeout ticks. Must not be IWDG_NULL_PTR.
  *
  * \return Function processing state. Returns \ref IWDG_REQUEST_OK if timeout
  *         is achievable. Otherwise returns \ref IWDG_REQUEST_ERROR.
@@ -826,7 +841,7 @@ static iwdg_RequestState_t Iwdg_Calc_Prescaler( iwdg_Time_ms_t timeout, rcc_Freq
  * \param lsiClk        [in]: LSI frequency in Hz
  * \param prescId       [in]: Selected prescaler, value from \ref iwdg_Prescaler_t
  * \param timeoutTicks  [in]: Number of timeout ticks
- * \param regVal       [out]: Pointer to store register value. Must not be NULL.
+ * \param regVal       [out]: Pointer to store register value. Must not be IWDG_NULL_PTR.
  *
  * \return Returns \ref IWDG_REQUEST_OK if required time is achievable and
  *         shorter than timeout. Otherwise returns \ref IWDG_REQUEST_ERROR.
@@ -1215,7 +1230,7 @@ static iwdg_RequestState_t Iwdg_Set_EarlyWakeup( uint32_t ewitVal, iwdg_Function
 /**
  * \brief Configures early wakeup interrupt in NVIC module.
  *
- * \param config [in]: Pointer to IWDG configuration. Must not be NULL.
+ * \param config [in]: Pointer to IWDG configuration. Must not be IWDG_NULL_PTR.
  *
  * \return Function processing state. Returns \ref IWDG_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref IWDG_REQUEST_ERROR.
